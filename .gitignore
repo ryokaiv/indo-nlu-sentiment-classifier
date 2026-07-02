@@ -1,0 +1,4 @@
+# Mengabaikan environment dan cache Python di backend
+backend/env/
+backend/__pycache__/
+backend/.DS_Store
