@@ -1,89 +1,150 @@
 # 🚀 End-to-End Sentiment Analysis System
 
-Sistem analisis sentimen *real-time* untuk teks Bahasa Indonesia. Proyek ini mengintegrasikan model *Machine Learning* berbasis **Logistic Regression** yang di-*serve* melalui **FastAPI** dan ditampilkan melalui antarmuka web modern menggunakan **Laravel**.
+<p align="center">
+  <b>Sistem analisis sentimen real-time untuk teks Bahasa Indonesia</b><br>
+  Menggabungkan Machine Learning (FastAPI + Scikit-Learn) dengan antarmuka web modern (Laravel)
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white" alt="FastAPI">
+  <img src="https://img.shields.io/badge/Laravel-FF2D20?logo=laravel&logoColor=white" alt="Laravel">
+  <img src="https://img.shields.io/badge/scikit--learn-F7931E?logo=scikitlearn&logoColor=white" alt="scikit-learn">
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="License">
+</p>
+
+---
+
+## 📌 Tentang Proyek
+
+**End-to-End Sentiment Analysis System** adalah proyek data science lengkap yang mendemonstrasikan alur kerja dari pelatihan model *Machine Learning* hingga *deployment* dalam bentuk aplikasi web yang dapat digunakan secara *real-time*. Proyek ini dirancang khusus untuk menganalisis sentimen (positif, negatif, netral) dari teks berbahasa Indonesia.
+
+Sistem menggunakan pendekatan **decoupled architecture**, di mana *engine* AI (Python) dan *interface* pengguna (PHP) berjalan secara terpisah dan saling berkomunikasi melalui protokol **REST API**. Pendekatan ini membuat sistem lebih modular, mudah di-*maintain*, dan setiap komponen dapat dikembangkan atau di-*scale* secara independen.
 
 ---
 
 ## 🏗️ Arsitektur Sistem
 
-Sistem ini menggunakan pendekatan *decoupled architecture*, di mana *engine* AI (Python) dan *interface* (PHP) berkomunikasi melalui protokol REST API.
+```
+┌─────────────────────┐        REST API (HTTP/JSON)       ┌──────────────────────┐
+│                      │  ───────────────────────────────▶ │                      │
+│   Laravel Frontend   │                                    │   FastAPI Backend    │
+│   (Dashboard Web)    │  ◀─────────────────────────────── │   (ML Engine)        │
+│                      │        Hasil Prediksi Sentimen     │                      │
+└─────────────────────┘                                    └──────────────────────┘
+                                                                       │
+                                                                       ▼
+                                                          ┌──────────────────────┐
+                                                          │  Logistic Regression  │
+                                                          │  + TF-IDF Vectorizer  │
+                                                          └──────────────────────┘
+```
+
+Alur kerja singkat:
+1. Pengguna memasukkan teks melalui **dashboard Laravel**.
+2. Laravel mengirim teks tersebut ke **FastAPI** melalui *endpoint* REST API.
+3. FastAPI melakukan *preprocessing*, *vectorization* (TF-IDF), lalu memprediksi sentimen menggunakan model **Logistic Regression**.
+4. Hasil prediksi dikembalikan ke Laravel dan ditampilkan secara *real-time* ke pengguna.
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer              | Teknologi                                              |
+|--------------------|---------------------------------------------------------|
+| **Engine (Backend)**   | Python, FastAPI, Scikit-Learn (Logistic Regression, TF-IDF) |
+| **Interface (Frontend)** | Laravel (PHP), Tailwind CSS, Vite                    |
+| **Infrastructure**     | Linux Environment (Crostini), Git                     |
+
+---
+
+## 📂 Struktur Proyek
 
 ```text
-┌──────────────────┐       REST API       ┌──────────────────┐
-│    FRONTEND      │─────────────────────>│     BACKEND      │
-│  Laravel (PHP)   │<─────────────────────│  FastAPI (Python)│
-└──────────────────┘                      └──────────────────┘
-🛠️ Tech Stack
-Engine (Backend)
-Python - Bahasa pemrograman utama untuk pengolahan data.
+sistem-analisis-sentimen/
+├── backend/                     # Engine Machine Learning & API
+│   ├── main.py                  # FastAPI endpoint & routing
+│   ├── model_sentimen.pkl       # Model Logistic Regression terlatih
+│   └── vectorizer_sentimen.pkl  # TF-IDF vectorizer terlatih
+│
+└── frontend/                    # Web Dashboard
+    ├── app/                     # Laravel Controller
+    └── resources/views/         # Blade Templates
+```
 
-FastAPI - Framework API berkinerja tinggi dan cepat untuk serving model.
+---
 
-Scikit-Learn - Library ML untuk implementasi Logistic Regression & TF-IDF Vectorizer.
+## ⚙️ Instalasi & Cara Menjalankan
 
-Interface (Frontend)
-Laravel (PHP) - Framework MVC tangguh untuk mengelola web dashboard.
+### Prasyarat
+- Python 3.10+
+- PHP 8.1+ & Composer
+- Node.js & npm
 
-Tailwind CSS - Framework CSS berbasis utilitas untuk desain antarmuka yang modern dan responsif.
+### 1️⃣ Menjalankan Backend (FastAPI)
 
-Vite - Build tool cepat untuk manajemen aset frontend.
-
-Infrastructure & Tools
-Linux Environment (Crostini) - Lingkungan sistem operasi pengembangan.
-
-Git - Sistem pengontrol versi (Version Control System).
-
-📂 Struktur Proyek
-Plaintext
-
-
-/sistem-analisis-sentimen
-├── backend/                 # Engine Machine Learning & API
-│   ├── main.py              # FastAPI Endpoint & Routing
-│   ├── model_sentimen.pkl   # Model Logistic Regression yang sudah dilatih
-│   └── vectorizer_sentimen.pkl # TF-IDF Vectorizer untuk transformasi teks
-└── frontend/                # Web Dashboard (Laravel)
-    ├── app/                 # Laravel Controller & Logika Bisnis
-    └── resources/views/     # Blade Templates untuk Tampilan Antarmuka (UI)
-🚀 Cara Menjalankan
-1. Menjalankan Backend (FastAPI)
-Masuk ke direktori backend, aktifkan virtual environment, lalu jalankan server Uvicorn:
-
-Bash
-
-
+```bash
 cd backend
 
-# Aktifkan virtual environment jika belum
+# Aktifkan virtual environment (jika belum)
 source env/bin/activate
 
-# Jalankan server FastAPI
+# Install dependencies (jika belum)
+pip install -r requirements.txt
+
+# Jalankan server
 uvicorn main:app --reload
-Backend akan berjalan secara default di http://127.0.0.1:8000.
+```
 
-2. Menjalankan Frontend (Laravel)
-Buka terminal baru, masuk ke direktori frontend, instal dependensi node, lakukan kompilasi aset, dan jalankan server PHP Laravel:
+Server backend akan berjalan di `http://127.0.0.1:8000`.
 
-Bash
+### 2️⃣ Menjalankan Frontend (Laravel)
 
-
+```bash
 cd frontend
 
-# Install dependencies & build assets
-npm install && npm run dev
+# Install dependencies PHP & JS
+composer install
+npm install
 
-# Jalankan server PHP Laravel (di terminal terpisah)
+# Build assets frontend
+npm run dev
+
+# Jalankan server Laravel
 php artisan serve
-Frontend akan berjalan secara default di port web yang diberikan (misal: http://127.0.0.1:8000 atau http://127.0.0.1:8001).
+```
 
-📊 Metodologi Machine Learning
-Model dilatih menggunakan dataset IndoNLU (SmSA) dengan menerapkan teknik berikut:
+Dashboard web akan berjalan di `http://127.0.0.1:8000` (sesuaikan port jika terjadi bentrok dengan backend).
 
-Preprocessing: Melakukan lowercasing (mengubah teks menjadi huruf kecil) dan pembersihan karakter non-alfabet (menghapus angka, simbol, dan tanda baca).
+---
 
-Feature Engineering: Menggunakan TF-IDF dengan ngram range (1, 2) untuk menangkap konteks kata tunggal (unigram) maupun pasangan kata (bigram).
+## 📊 Metodologi Machine Learning
 
-Modeling: Menggunakan algoritma Logistic Regression dengan konfigurasi class_weight='balanced' untuk menangani masalah ketidakseimbangan data (class imbalance) pada dataset sentimen.
+Model dilatih menggunakan dataset **IndoNLU (SmSA)** dengan tahapan berikut:
 
-🤝 Kontributor
-Dibuat sebagai proyek pengembangan sistem data science end-to-end oleh Reza.
+| Tahap | Deskripsi |
+|-------|-----------|
+| **Preprocessing** | *Lowercasing* dan pembersihan karakter non-alfabet |
+| **Feature Engineering** | TF-IDF dengan *n-gram range* (1, 2) untuk menangkap konteks *bi-gram* |
+| **Modeling** | Logistic Regression dengan `class_weight='balanced'` untuk menangani ketidakseimbangan kelas sentimen |
+
+---
+
+## 🔮 Rencana Pengembangan
+
+- [ ] Menambahkan visualisasi statistik sentimen (dashboard analitik)
+- [ ] Dukungan analisis batch (upload file CSV)
+- [ ] Peningkatan model dengan pendekatan *deep learning* (IndoBERT)
+- [ ] Dockerisasi untuk kemudahan deployment
+
+---
+
+## 🤝 Kontributor
+
+Dibuat sebagai proyek pengembangan sistem *data science* *end-to-end* oleh **Reza**.
+
+---
+
+## 📄 Lisensi
+
+Proyek ini dilisensikan di bawah [MIT License](LICENSE).
